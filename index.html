@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulso, un prototipo de BADASS AI Lab para EasySoft</title>
+<meta name="description" content="Prototipo: bienestar, liderazgo y pertenencia para equipos tecnológicos, con IA y neurociencia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231B1A33'/%3E%3Cpath d='M4 17h6l3-8 5 15 3-9 2 2h5' fill='none' stroke='%239C92FF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#1B1A33; --ink-2:#3A3858; --muted:#6B6987; --line:#DEDCE8; --fog:#F1F0F6; --paper:#FFFFFF;
+  --violet:#5446D6; --violet-soft:#E9E6FF; --violet-glow:#9C92FF;
+  --teal:#1F8F84; --teal-soft:#DDF3F0; --amber:#B97C0E; --amber-soft:#FBF0D9; --rose:#C23A5E; --rose-soft:#FBE3EA;
+  --display:"Bricolage Grotesque", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", system-ui, sans-serif;
+  --r-lg:22px; --r-md:14px; --r-sm:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--body);font-size:16px;line-height:1.5;color:var(--ink);background:var(--fog);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--display);margin:0;letter-spacing:-.015em;line-height:1.15}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Shell */
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.rail{scrollbar-width:none;background:var(--ink);color:#E8E6F5;padding:26px 18px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px}
+.brand svg{flex:none}
+.brand b{font-family:var(--display);font-size:24px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.brand small{display:block;font-size:12.5px;color:#A9A6C6;line-height:1.3}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:12px;color:#C9C6E2;font-size:15.5px}
+.nav button svg{flex:none;opacity:.8}
+.nav button:hover{background:#2A2848;color:#fff}
+.nav button[aria-current="page"]{background:#fff;color:var(--ink);font-weight:700}
+.nav button[aria-current="page"] svg{opacity:1;color:var(--violet)}
+.nav button:focus-visible{outline:3px solid var(--violet-glow);outline-offset:1px}
+.nav .who{font-size:12.5px;color:#8C89AA;padding:14px 12px 4px}
+.rail-foot{margin-top:auto;font-size:13px;color:#A9A6C6;padding:0 8px;line-height:1.45}
+.rail-foot strong{color:#fff;font-weight:700}
+main{padding:36px 44px 60px;max-width:1240px;width:100%}
+.view{display:none}
+.view.on{display:block}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:26px;flex-wrap:wrap}
+.head p.sub{color:var(--muted);margin-top:6px}
+.head h1{font-size:30px;font-weight:800}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-size:14px;color:var(--ink-2)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--teal);display:inline-block}
+
+/* Pulso: headline */
+.insight{background:var(--paper);border-radius:var(--r-lg);padding:34px 38px 30px;border:1px solid var(--line);margin-bottom:22px}
+.insight .from{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--muted);margin-bottom:14px}
+.insight .from svg{color:var(--violet)}
+.insight h2{font-size:clamp(26px,3.1vw,40px);font-weight:650;max-width:30ch;line-height:1.14;letter-spacing:-.025em}
+.insight .meta{display:flex;gap:22px;flex-wrap:wrap;margin-top:22px;font-size:14.5px;color:var(--ink-2)}
+.insight .meta b{font-family:var(--display);font-size:20px;display:block;color:var(--ink);font-weight:800}
+
+/* Traces */
+.traces{background:var(--ink);border-radius:var(--r-lg);padding:26px 28px 14px;color:#E8E6F5;margin-bottom:22px}
+.traces-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.traces-top h3{font-size:19px;color:#fff;font-weight:650}
+.seg{display:inline-flex;background:#2A2848;border-radius:999px;padding:4px}
+.seg button{all:unset;cursor:pointer;padding:7px 16px;border-radius:999px;font-size:14px;color:#C9C6E2}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:700}
+.seg button:focus-visible{outline:3px solid var(--violet-glow)}
+.trace-row{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:210px 1fr 120px;align-items:center;gap:18px;padding:14px 10px;border-top:1px solid #33315A;width:100%;border-radius:12px}
+.trace-row:first-of-type{border-top:0}
+.trace-row:hover{background:#24223F}
+.trace-row:focus-visible{outline:3px solid var(--violet-glow)}
+.trace-row.sel{background:#2A2848}
+.trace-row .nm{font-family:var(--display);font-size:17px;color:#fff;font-weight:650}
+.trace-row .nm small{display:block;font-family:var(--body);font-size:13px;color:#A9A6C6;font-weight:400;margin-top:2px}
+.trace-row svg{width:100%;height:72px;overflow:visible}
+.trace-row .val{text-align:right;font-family:var(--display);font-size:26px;font-weight:800;color:#fff;line-height:1}
+.trace-row .val small{display:block;font-family:var(--body);font-size:12.5px;font-weight:400;margin-top:5px}
+.up{color:#7FDCCF}.down{color:#FF9DB6}.flat{color:#C9C6E2}
+.axis{display:grid;grid-template-columns:210px 1fr 120px;gap:18px;padding:6px 10px 4px;font-size:12.5px;color:#8C89AA}
+.axis div{display:flex;justify-content:space-between}
+@media (prefers-reduced-motion:no-preference){
+  .draw path.ln{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.8s cubic-bezier(.4,0,.2,1) forwards}
+  .draw .trace-row:nth-of-type(2) path.ln{animation-delay:.18s}
+  .draw .trace-row:nth-of-type(3) path.ln{animation-delay:.36s}
+  @keyframes draw{to{stroke-dashoffset:0}}
+}
+
+/* Team detail */
+.detail{display:grid;grid-template-columns:1.15fr 1fr;gap:22px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:26px 28px}
+.panel h3{font-size:20px;font-weight:650;margin-bottom:4px}
+.panel .hint{color:var(--muted);font-size:14.5px;margin-bottom:18px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.metric{border-radius:var(--r-md);padding:14px 16px;background:var(--fog)}
+.metric span{font-size:14px;color:var(--ink-2)}
+.metric b{display:block;font-family:var(--display);font-size:30px;font-weight:800;line-height:1.1;margin-top:4px}
+.metric small{font-size:13px}
+.metric.warn{background:var(--rose-soft)}.metric.warn small{color:var(--rose)}
+.metric.ok small{color:var(--teal)}
+.metric.mid small{color:var(--amber)}
+.themes{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.themes li{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-md)}
+.themes li q{font-style:italic;color:var(--ink-2);font-size:14.5px;display:block;margin-top:3px}
+.themes li q::before,.themes li q::after{content:""}
+.themes .n{font-size:13px;color:var(--muted);white-space:nowrap}
+.bar{height:6px;border-radius:6px;background:var(--fog);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px}
+.reco{background:linear-gradient(180deg,var(--violet-soft),#F6F4FF 60%);border-color:#D6D0FF}
+.reco .tag{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--violet);font-weight:700;margin-bottom:10px}
+.reco h4{font-size:22px;font-weight:650;margin-bottom:10px;max-width:26ch}
+.reco p{color:var(--ink-2)}
+.reco ol{padding-left:20px;margin:14px 0 18px;color:var(--ink-2)}
+.reco ol li{margin-bottom:8px}
+.why{border-top:1px solid #D6D0FF;padding-top:14px;font-size:14.5px;color:var(--ink-2)}
+.why b{color:var(--ink)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:15px}
+.btn:hover{background:#2E2C52}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.ghost:hover{background:#fff}
+.btn:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.btn[disabled]{opacity:.5;cursor:default}
+.privacy-note{display:flex;gap:12px;align-items:flex-start;margin-top:22px;font-size:14px;color:var(--muted);max-width:80ch}
+.privacy-note svg{flex:none;margin-top:2px;color:var(--teal)}
+
+/* Check-in */
+.checkin-wrap{display:grid;grid-template-columns:380px 1fr;gap:40px;align-items:start}
+.phone{background:var(--ink);border-radius:42px;padding:14px;box-shadow:0 30px 60px -30px rgba(27,26,51,.55)}
+.screen{background:#ECE9F7;border-radius:30px;overflow:hidden;min-height:640px;display:flex;flex-direction:column}
+.chat-top{background:var(--paper);padding:18px 18px 14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.avatar{width:38px;height:38px;border-radius:12px;background:var(--ink);display:grid;place-items:center;flex:none}
+.chat-top b{font-family:var(--display);font-size:16px}
+.chat-top small{display:block;font-size:12.5px;color:var(--muted)}
+.chat-body{padding:16px 14px;display:flex;flex-direction:column;gap:12px;flex:1}
+.bub{background:var(--paper);border-radius:18px 18px 18px 6px;padding:12px 14px;font-size:14.5px;max-width:92%}
+.bub.me{align-self:flex-end;background:var(--violet);color:#fff;border-radius:18px 18px 6px 18px}
+.scale{margin-top:10px}
+.scale label{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px}
+.dots{display:flex;gap:6px}
+.dots button{all:unset;cursor:pointer;flex:1;text-align:center;padding:8px 0;border-radius:10px;background:var(--fog);font-weight:700;font-size:14px}
+.dots button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.dots button:focus-visible{outline:3px solid var(--violet)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.bub textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;resize:none;margin-top:8px;font-size:14px;background:var(--fog)}
+.checkin-copy h2{font-size:clamp(26px,3vw,36px);font-weight:800;max-width:20ch;margin-bottom:14px}
+.checkin-copy p{color:var(--ink-2);max-width:56ch;margin-bottom:14px}
+.facts{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:14px}
+.facts li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+.facts li svg{color:var(--violet)}
+.facts b{display:block}
+.facts span{color:var(--muted);font-size:14.5px}
+
+/* Coach */
+.coach{display:grid;grid-template-columns:1fr 300px;gap:22px;align-items:start}
+.convo{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);display:flex;flex-direction:column;min-height:640px}
+.log{flex:1;padding:26px 28px;display:flex;flex-direction:column;gap:18px;overflow:auto;max-height:68vh}
+.msg{max-width:78ch}
+.msg.user{align-self:flex-end;background:var(--ink);color:#fff;padding:14px 18px;border-radius:18px 18px 6px 18px;max-width:60ch}
+.msg.ai .who{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--violet);font-weight:700;margin-bottom:8px}
+.msg.ai section{margin-bottom:16px}
+.msg.ai h4{font-size:17px;font-weight:650;margin-bottom:6px}
+.msg.ai p,.msg.ai li{color:var(--ink-2)}
+.msg.ai ul{margin:6px 0 0;padding-left:20px}
+.msg.ai li{margin-bottom:5px}
+.script{background:var(--fog);border-radius:var(--r-md);padding:16px 18px;border-left:4px solid var(--violet)}
+.script p{margin-bottom:8px;font-size:15.5px}
+.script p:last-child{margin-bottom:0}
+.lens{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.lens span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--violet-soft);color:#3E32B0;font-weight:700}
+.empty{margin:auto;text-align:center;max-width:44ch;color:var(--muted)}
+.empty h3{color:var(--ink);font-size:24px;font-weight:800;margin-bottom:8px}
+.composer{border-top:1px solid var(--line);padding:16px 18px;display:flex;gap:10px;align-items:flex-end}
+.composer textarea{flex:1;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;resize:none;min-height:52px;max-height:160px;background:var(--fog)}
+.composer textarea:focus-visible{outline:3px solid var(--violet);outline-offset:0;border-color:transparent}
+.side h3{font-size:17px;font-weight:650;margin-bottom:10px}
+.prompts{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+.prompts button{all:unset;cursor:pointer;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;font-size:14.5px;line-height:1.4}
+.prompts button:hover{border-color:var(--violet)}
+.prompts button:focus-visible{outline:3px solid var(--violet)}
+.side .frame{background:var(--ink);color:#DCD9F0;border-radius:var(--r-md);padding:16px 18px;font-size:14px}
+.side .frame b{color:#fff;font-family:var(--display);font-size:15.5px;display:block;margin-bottom:6px}
+.side .frame dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+.side .frame dt{color:var(--violet-glow);font-weight:700}
+.side .frame dd{margin:0}
+.typing{display:inline-flex;gap:5px;padding:6px 0}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--violet-glow);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+.mode{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* Sprint */
+.sprint{display:grid;grid-template-columns:320px 1fr;gap:22px;align-items:start}
+.form label{display:block;font-weight:700;font-size:14.5px;margin:0 0 8px}
+.form .field{margin-bottom:20px}
+.choice{display:flex;flex-direction:column;gap:8px}
+.choice button{all:unset;cursor:pointer;border:1.5px solid var(--line);border-radius:var(--r-md);padding:11px 14px;font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--paper)}
+.choice button small{color:var(--muted);font-size:13px}
+.choice button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+.choice button[aria-pressed="true"] small{color:#C9C6E2}
+.choice button:focus-visible{outline:3px solid var(--violet)}
+.choice.row{flex-direction:row}
+.choice.row button{flex:1;justify-content:center}
+.dyn h2{font-size:clamp(28px,3.2vw,42px);font-weight:800;letter-spacing:-.03em;max-width:22ch;margin:6px 0 10px}
+.dyn .lead{color:var(--ink-2);max-width:62ch;font-size:17px}
+.dyn .chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 22px}
+.dyn .chips span{font-size:13.5px;padding:5px 12px;border-radius:999px;background:var(--fog);color:var(--ink-2)}
+.steps{list-style:none;padding:0;margin:0 0 22px;counter-reset:s;display:flex;flex-direction:column}
+.steps li{counter-increment:s;display:grid;grid-template-columns:52px 1fr auto;gap:14px;padding:16px 0;border-top:1px solid var(--line);align-items:start}
+.steps li::before{content:counter(s);font-family:var(--display);font-weight:800;font-size:28px;color:var(--violet);line-height:1}
+.steps li b{display:block;font-family:var(--display);font-size:17.5px;font-weight:650;margin-bottom:3px}
+.steps li p{color:var(--ink-2);font-size:15px;max-width:64ch}
+.steps li .t{font-size:13.5px;color:var(--muted);white-space:nowrap}
+
+/* Privacy */
+.priv{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.priv .panel h3{margin-bottom:10px}
+.priv .panel p{color:var(--ink-2)}
+.big-quote{grid-column:1/-1;background:var(--ink);color:#fff;border-radius:var(--r-lg);padding:38px}
+.big-quote h2{font-size:clamp(26px,3vw,38px);font-weight:800;max-width:28ch;letter-spacing:-.025em}
+.big-quote p{color:#C9C6E2;margin-top:12px;max-width:66ch}
+.see{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.see ul{margin:6px 0 0;padding-left:18px;color:var(--ink-2)}
+.see h4{font-size:15.5px;font-weight:650}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;transition:transform .3s;z-index:9}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* Mobile */
+.topbar{display:none}
+@media (max-width:980px){
+  .shell{grid-template-columns:1fr}
+  .rail{position:sticky;height:auto;padding:12px 14px;gap:10px;z-index:5;flex-direction:row;align-items:center;overflow-x:auto}
+  .brand small,.rail-foot,.nav .who{display:none}
+  .nav{flex-direction:row}
+  .nav button{padding:9px 12px;white-space:nowrap;font-size:14.5px}
+  .nav button svg{display:none}
+  main{padding:24px 18px 60px}
+  .detail,.checkin-wrap,.coach,.sprint,.priv,.see{grid-template-columns:1fr}
+  .trace-row,.axis{grid-template-columns:1fr 90px}
+  .trace-row svg{grid-column:1/-1;grid-row:2}
+  .axis>span:first-child{display:none}
+  .axis>span:last-child{display:none}
+  .axis div{grid-column:1/-1}
+  .insight{padding:24px}
+  .metrics{grid-template-columns:1fr 1fr 1fr}
+  .phone{max-width:380px}
+}
+@media (max-width:560px){.metrics{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2A2848"/><path d="M4 17h6l3-8 5 15 3-9 2 2h5" fill="none" stroke="#9C92FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><b>Pulso</b><small>Prototipo de BADASS AI Lab para EasySoft</small></div>
+    </div>
+    <nav class="nav" aria-label="Secciones">
+      <span class="who">Gerencia y Talento Humano</span>
+      <button data-view="pulso" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Pulso de equipo</button>
+      <span class="who">Líderes</span>
+      <button data-view="coach"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Coach del líder</button>
+      <button data-view="sprint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c.6-3 2.6-5 5-5s4.4 2 5 5M11 20c.6-3 2.6-5 5-5s4.4 2 5 5"/></svg>Sprint de conexión</button>
+      <span class="who">Cada persona</span>
+      <button data-view="checkin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Check-in semanal</button>
+      <button data-view="privacidad"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Privacidad</button>
+    </nav>
+    <p class="rail-foot"><strong>Datos ficticios.</strong> Tres equipos inventados y cuatro semanas de respuestas simuladas, solo para demostración.</p>
+  </aside>
+
+  <main>
+    <!-- PULSO -->
+    <section class="view on" id="view-pulso" aria-labelledby="h-pulso">
+      <div class="head">
+        <div>
+          <h1 id="h-pulso">Pulso de equipo</h1>
+          <p class="sub">Semana del 7 al 13 de diciembre de 2026, con 61 de 74 personas respondiendo</p>
+        </div>
+        <span class="pill"><i></i>82% de participación, voluntaria y anónima</span>
+      </div>
+
+      <article class="insight">
+        <div class="from"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>Lectura de la IA para esta semana</div>
+        <h2>Plataforma y DevOps lleva tres semanas perdiendo energía mientras la carga sigue arriba. Es el momento de intervenir, antes de que se convierta en desgaste.</h2>
+        <div class="meta">
+          <div><b>−23%</b>energía en Plataforma desde noviembre</div>
+          <div><b>2 de 3</b>equipos trabajaron un fin de semana</div>
+          <div><b>+18%</b>conexión en Banca Móvil tras su retro</div>
+        </div>
+      </article>
+
+      <div class="traces draw" id="traces">
+        <div class="traces-top">
+          <h3>Cuatro semanas, día a día</h3>
+          <div class="seg" role="group" aria-label="Señal a mostrar">
+            <button aria-pressed="true" data-sig="energia">Energía</button>
+            <button aria-pressed="false" data-sig="carga">Carga</button>
+            <button aria-pressed="false" data-sig="conexion">Conexión</button>
+          </div>
+        </div>
+        <div id="trace-rows"></div>
+        <div class="axis"><span></span><div><span>16 nov</span><span>23 nov</span><span>30 nov</span><span>7 dic</span><span>13 dic</span></div><span></span></div>
+      </div>
+
+      <div class="detail" id="detail"></div>
+
+      <p class="privacy-note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Nadie en la empresa ve respuestas individuales. Un equipo solo aparece si responden 5 personas o más, y los comentarios se muestran como temas resumidos por la IA, nunca como texto que identifique a alguien.</p>
+    </section>
+
+    <!-- COACH -->
+    <section class="view" id="view-coach" aria-labelledby="h-coach">
+      <div class="head">
+        <div>
+          <h1 id="h-coach">Coach del líder</h1>
+          <p class="sub">Cuéntale una situación con tu equipo. Te devuelve qué puede estar pasando, qué decir y un guion para la conversación.</p>
+        </div>
+      </div>
+      <div class="coach">
+        <div class="convo">
+          <div class="log" id="log" aria-live="polite">
+            <div class="empty" id="empty">
+              <h3>¿Qué está pasando con tu equipo?</h3>
+              <p>Escribe como se lo contarías a un colega de confianza. La conversación es privada y no queda asociada a tu nombre.</p>
+            </div>
+          </div>
+          <form class="composer" id="composer">
+            <label for="q" class="sr">Describe la situación</label>
+            <textarea id="q" rows="2" placeholder="Por ejemplo: mi equipo viene de tres fines de semana trabajando y los noto apagados"></textarea>
+            <button class="btn" type="submit" id="send">Pedir consejo</button>
+          </form>
+        </div>
+        <aside class="side">
+          <h3>Situaciones frecuentes</h3>
+          <div class="prompts" id="prompts">
+            <button type="button">Mi equipo viene de tres fines de semana trabajando para una salida a producción y los noto apagados. ¿Cómo hablo con ellos?</button>
+            <button type="button">Un desarrollador senior me dijo que está pensando en irse. Es clave para el proyecto.</button>
+            <button type="button">Tengo que darle feedback difícil a alguien que siempre se pone a la defensiva.</button>
+            <button type="button">Una persona nueva que trabaja remoto desde Colombia no termina de integrarse al equipo.</button>
+          </div>
+          <div class="frame">
+            <b>Con qué marco responde</b>
+            Lee cada situación con el modelo SCARF de neurociencia social: cinco necesidades que el cerebro vive como amenaza o recompensa en el trabajo.
+            <dl>
+              <dt>S</dt><dd>Estatus</dd>
+              <dt>C</dt><dd>Certeza</dd>
+              <dt>A</dt><dd>Autonomía</dd>
+              <dt>R</dt><dd>Relación</dd>
+              <dt>F</dt><dd>Justicia</dd>
+            </dl>
+          </div>
+          <p class="mode" id="mode">Modo demostración: respuestas de ejemplo preparadas.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SPRINT -->
+    <section class="view" id="view-sprint" aria-labelledby="h-sprint">
+      <div class="head">
+        <div>
+          <h1 id="h-sprint">Sprint de conexión</h1>
+          <p class="sub">Una dinámica corta para cerrar el sprint, elegida según cómo llega el equipo esta semana.</p>
+        </div>
+      </div>
+      <div class="sprint">
+        <div class="panel form">
+          <div class="field">
+            <label id="l-team">Equipo</label>
+            <div class="choice" id="sp-team" role="group" aria-labelledby="l-team"></div>
+          </div>
+          <div class="field">
+            <label id="l-time">Tiempo disponible</label>
+            <div class="choice row" id="sp-time" role="group" aria-labelledby="l-time">
+              <button aria-pressed="true" data-v="20">20 min</button>
+              <button aria-pressed="false" data-v="30">30 min</button>
+            </div>
+          </div>
+          <div class="field">
+            <label id="l-mode">Modalidad</label>
+            <div class="choice row" id="sp-mode" role="group" aria-labelledby="l-mode">
+              <button aria-pressed="false" data-v="presencial">Presencial</button>
+              <button aria-pressed="true" data-v="hibrido">Híbrido</button>
+            </div>
+          </div>
+          <button class="btn" id="sp-go" type="button">Proponer otra dinámica</button>
+        </div>
+        <article class="panel dyn" id="dyn"></article>
+      </div>
+    </section>
+
+    <!-- CHECK-IN -->
+    <section class="view" id="view-checkin" aria-labelledby="h-checkin">
+      <div class="head">
+        <div>
+          <h1 id="h-checkin">Check-in semanal</h1>
+          <p class="sub">Lo que responde cada persona, un viernes, en Teams o WhatsApp.</p>
+        </div>
+      </div>
+      <div class="checkin-wrap">
+        <div class="phone" aria-label="Simulación del check-in en el teléfono">
+          <div class="screen">
+            <div class="chat-top">
+              <div class="avatar"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 17h6l3-8 5 15 3-9 2 2h5" fill="none" stroke="#9C92FF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div><b>Pulso</b><small>Anónimo, toma un minuto</small></div>
+            </div>
+            <div class="chat-body" id="ci-body">
+              <div class="bub">¡Hola! Cerramos la semana. Tres preguntas rápidas sobre cómo llegas. Nadie verá tus respuestas individuales.</div>
+              <div class="bub" id="ci-q">
+                <div class="scale" data-k="energia"><label>¿Con cuánta energía terminas la semana?</label><div class="dots"></div><div class="ends"><span>Agotado</span><span>Con energía</span></div></div>
+                <div class="scale" data-k="carga"><label>¿Cómo sentiste la carga de trabajo?</label><div class="dots"></div><div class="ends"><span>Liviana</span><span>Excesiva</span></div></div>
+                <div class="scale" data-k="conexion"><label>¿Qué tan conectado te sentiste con tu equipo?</label><div class="dots"></div><div class="ends"><span>Aislado</span><span>Muy conectado</span></div></div>
+                <label for="ci-text" class="sr">Comentario opcional</label>
+                <textarea id="ci-text" rows="2" placeholder="Si quieres, cuéntanos algo más (opcional)"></textarea>
+                <div class="actions" style="margin-top:10px"><button class="btn" type="button" id="ci-send" disabled>Enviar respuesta</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="checkin-copy">
+          <h2>Un minuto a la semana, sin formularios largos ni encuestas anuales.</h2>
+          <p>Las encuestas de clima llegan una vez al año, cuando el desgaste ya pasó. Pulso pregunta poco y seguido, por el canal que el equipo ya usa, y convierte las respuestas en una señal semanal que los líderes pueden atender a tiempo.</p>
+          <ul class="facts">
+            <li><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><div><b>Tres señales que el cerebro no esconde</b><span>Energía, carga y conexión anticipan el desgaste semanas antes que la rotación o los errores en producción.</span></div></li>
+            <li><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><div><b>Anónimo de verdad</b><span>Las respuestas se agregan por equipo y solo se muestran con 5 personas o más.</span></div></li>
+            <li><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><div><b>Devuelve algo a quien responde</b><span>Cada persona recibe una micro-práctica de recuperación según su respuesta, no solo una pregunta más.</span></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRIVACIDAD -->
+    <section class="view" id="view-privacidad" aria-labelledby="h-priv">
+      <div class="head">
+        <div>
+          <h1 id="h-priv">Privacidad por diseño</h1>
+          <p class="sub">Cómo Pulso cuida a las personas y encaja con los estándares de seguridad de EasySoft.</p>
+        </div>
+      </div>
+      <div class="priv">
+        <div class="big-quote">
+          <h2>Pulso mide cómo está el equipo, nunca vigila a las personas.</h2>
+          <p>La participación es voluntaria, los datos se agregan antes de que nadie los vea y la IA trabaja con temas, no con nombres. Es una herramienta para cuidar al equipo, no para evaluar desempeño.</p>
+        </div>
+        <div class="panel">
+          <h3>Qué ve cada rol</h3>
+          <div class="see">
+            <div><h4>Gerencia y Talento Humano</h4><ul><li>Tendencias por equipo</li><li>Temas resumidos</li><li>Alertas y recomendaciones</li></ul></div>
+            <div><h4>Líderes</h4><ul><li>El pulso de su equipo</li><li>Su coach privado</li><li>Dinámicas sugeridas</li></ul></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Qué no ve nadie</h3>
+          <p>Respuestas individuales, comentarios textuales que identifiquen a alguien, equipos de menos de 5 personas ni las conversaciones de un líder con su coach.</p>
+        </div>
+        <div class="panel">
+          <h3>Seguridad</h3>
+          <p>Diseñado para convivir con ISO 27001 y PCI DSS: cifrado en tránsito y en reposo, datos alojados en la región que EasySoft elija, y ningún dato del equipo se usa para entrenar modelos de IA.</p>
+        </div>
+        <div class="panel">
+          <h3>Bases científicas</h3>
+          <p>Las recomendaciones parten de neurociencia social y neuropsicología del trabajo: el modelo SCARF, la investigación sobre estrés y recuperación, y la seguridad psicológica en equipos. Pulso no diagnostica ni reemplaza el apoyo de un profesional de salud mental.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---------- Datos ficticios ---------- */
+const TEAMS = [
+  {id:"cash", name:"Cash Management", sub:"Banca empresas, 24 personas", n:21, total:24,
+   energia:[7.4,7.3,7.5,7.2,7.0, 7.1,7.0,6.9,7.1,7.2, 7.0,7.2,7.3,7.1,7.4, 7.3,7.2,7.4,7.5,7.3],
+   carga:[6.1,6.3,6.2,6.4,6.6, 6.4,6.5,6.7,6.6,6.4, 6.3,6.5,6.4,6.2,6.3, 6.2,6.4,6.3,6.1,6.2],
+   conexion:[7.6,7.5,7.7,7.6,7.4, 7.5,7.6,7.8,7.7,7.6, 7.7,7.8,7.6,7.7,7.9, 7.8,7.7,7.9,8.0,7.8],
+   themes:[["Claridad en prioridades del trimestre","“Por fin sabemos qué va primero”",62,"teal"],["Reuniones con el banco fuera de horario","“Las llamadas de las 7 p. m. se volvieron normales”",34,"amber"],["Reconocimiento entre pares","“El kudos del viernes se siente bien”",28,"teal"]],
+   reco:{title:"Proteger lo que está funcionando",steps:["Mantener la revisión de prioridades de cada lunes: el equipo la menciona como fuente de calma.","Acordar con el banco una franja fija para llamadas y cerrar la agenda después de las 6 p. m.","Repetir el reconocimiento entre pares del viernes y llevarlo a los demás equipos."],why:"La certeza sobre qué viene después reduce la respuesta de amenaza del cerebro. Un equipo que sabe sus prioridades gasta menos energía en anticipar problemas."}},
+  {id:"movil", name:"Banca Móvil", sub:"Banca personas, 28 personas", n:23, total:28,
+   energia:[6.2,6.0,5.9,6.1,5.8, 5.9,6.0,6.2,6.3,6.1, 6.4,6.5,6.4,6.6,6.7, 6.6,6.8,6.7,6.9,6.8],
+   carga:[7.4,7.6,7.5,7.7,7.8, 7.5,7.3,7.2,7.0,7.1, 6.9,6.8,6.9,6.7,6.6, 6.7,6.5,6.6,6.4,6.5],
+   conexion:[6.4,6.3,6.2,6.4,6.3, 6.5,6.6,6.8,7.0,7.1, 7.2,7.1,7.3,7.2,7.4, 7.3,7.5,7.4,7.6,7.5],
+   themes:[["La retro de diciembre cambió el ánimo","“Nos escucharon y movieron el release”",57,"teal"],["Deuda técnica del módulo de onboarding","“Cada bug viejo nos frena”",41,"amber"],["Ganas de compartir más en persona","“Extraño almorzar con el equipo”",22,"violet"]],
+   reco:{title:"Convertir la mejora en hábito",steps:["Contarle al equipo qué cambió gracias a su retro: cerrar el ciclo refuerza la confianza.","Reservar un 15% del próximo sprint para la deuda técnica de onboarding que más mencionan.","Organizar un almuerzo de equipo en Quito con conexión para quienes están remotos."],why:"Cuando las personas ven que su voz cambia decisiones, el cerebro lo registra como recompensa de autonomía y estatus. Eso sostiene la motivación más que cualquier incentivo externo."}},
+  {id:"plat", name:"Plataforma y DevOps", sub:"Infraestructura y QA, 22 personas", n:17, total:22, alert:true,
+   energia:[7.1,7.0,7.2,6.9,6.8, 6.7,6.5,6.4,6.2,6.0, 5.9,5.8,5.6,5.5,5.4, 5.5,5.3,5.2,5.4,5.6],
+   carga:[6.6,6.8,6.9,7.1,7.4, 7.6,7.8,7.9,8.1,8.0, 8.2,8.3,8.4,8.2,8.5, 8.4,8.6,8.5,8.3,8.4],
+   conexion:[6.9,6.8,6.7,6.8,6.6, 6.5,6.4,6.3,6.4,6.2, 6.1,6.0,6.2,5.9,5.8, 5.9,5.7,5.8,5.9,6.0],
+   themes:[["Fines de semana de guardia por la migración","“Tercer sábado seguido conectado”",71,"rose"],["Prioridades que cambian a mitad del sprint","“No sabemos qué es urgente de verdad”",48,"rose"],["Buen apoyo entre compañeros","“Nos cubrimos entre nosotros”",35,"teal"]],
+   reco:{title:"Bajar la carga antes de pedir más",steps:["Esta semana: el líder conversa con el equipo sobre las guardias, reconoce el esfuerzo y acuerda una rotación justa. El Coach del líder tiene un guion listo.","Congelar cambios de prioridad hasta el cierre del sprint y nombrar a una sola persona que decida qué es urgente.","Dar un día de recuperación a quienes trabajaron más de dos fines de semana seguidos."],why:"Tras semanas de estrés sostenido, el cerebro prioriza la supervivencia sobre la creatividad y la colaboración. La recuperación y la certeza son lo que devuelve la capacidad de pensar bien, no un discurso motivacional."}}
+];
+const SIG = {energia:{label:"Energía",good:"up"}, carga:{label:"Carga",good:"down"}, conexion:{label:"Conexión",good:"up"}};
+let sig = "energia", sel = "plat";
+
+const avg = a => a.reduce((s,x)=>s+x,0)/a.length;
+const lastW = a => avg(a.slice(-5)), firstW = a => avg(a.slice(0,5));
+function path(vals,w=600,h=72){
+  const min=5,max=8.8; const step=w/(vals.length-1);
+  const pts=vals.map((v,i)=>[i*step, h-((v-min)/(max-min))*h]);
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];const cx=(x0+x1)/2;d+=` C${cx},${y0} ${cx},${y1} ${x1},${y1}`}
+  return {d,last:pts[pts.length-1]};
+}
+function trend(t,k){
+  const delta=(lastW(t[k])-firstW(t[k]))/firstW(t[k])*100;
+  const good = SIG[k].good==="up" ? delta>0 : delta<0;
+  const cls = Math.abs(delta)<3 ? "flat" : (good?"up":"down");
+  return {delta,cls};
+}
+function renderTraces(animate){
+  const box=document.getElementById("trace-rows");
+  box.innerHTML = TEAMS.map(t=>{
+    const p=path(t[sig]); const tr=trend(t,sig);
+    const col = tr.cls==="down" ? "#FF8FAB" : tr.cls==="up" ? "#7FDCCF" : "#B7B2E8";
+    const sign = tr.delta>0?"+":"−";
+    return `<button class="trace-row ${t.id===sel?"sel":""}" data-team="${t.id}" aria-pressed="${t.id===sel}">
+      <span class="nm">${t.name}<small>${t.n} de ${t.total} respondieron${t.alert?" · alerta de desgaste":""}</small></span>
+      <svg viewBox="0 0 600 72" preserveAspectRatio="none" aria-label="${SIG[sig].label} de ${t.name}, últimas cuatro semanas">
+        <line x1="0" y1="36" x2="600" y2="36" stroke="#33315A" stroke-dasharray="3 6"/>
+        <path class="ln" d="${p.d}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        <circle cx="${p.last[0]}" cy="${p.last[1]}" r="4.5" fill="${col}"/>
+      </svg>
+      <span class="val">${lastW(t[sig]).toFixed(1)}<small class="${tr.cls}">${sign}${Math.abs(tr.delta).toFixed(0)}% en 4 semanas</small></span>
+    </button>`}).join("");
+  const wrap=document.getElementById("traces");
+  wrap.classList.remove("draw"); if(animate){void wrap.offsetWidth; wrap.classList.add("draw");}
+  box.querySelectorAll(".trace-row").forEach(b=>b.onclick=()=>{sel=b.dataset.team;renderTraces(false);renderDetail()});
+}
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  sig=b.dataset.sig; renderTraces(true);
+});
+function renderDetail(){
+  const t=TEAMS.find(x=>x.id===sel);
+  const m = k=>{const tr=trend(t,k);const v=lastW(t[k]).toFixed(1);const cls=tr.cls==="down"?"warn":tr.cls==="up"?"ok":"mid";
+    const s=tr.delta>0?"+":"−";return `<div class="metric ${cls}"><span>${SIG[k].label}</span><b>${v}</b><small>${s}${Math.abs(tr.delta).toFixed(0)}% vs. noviembre</small></div>`};
+  const colors={teal:"var(--teal)",amber:"var(--amber)",rose:"var(--rose)",violet:"var(--violet)"};
+  document.getElementById("detail").innerHTML = `
+    <div class="panel">
+      <h3>${t.name}</h3>
+      <p class="hint">Promedio de la última semana, escala de 1 a 10</p>
+      <div class="metrics">${m("energia")}${m("carga")}${m("conexion")}</div>
+      <h3 style="font-size:17px">De qué habla el equipo</h3>
+      <p class="hint">Temas que la IA encontró en ${Math.round(t.n*0.6)} comentarios anónimos</p>
+      <ul class="themes">${t.themes.map(([th,q,pc,c])=>`<li><div><b>${th}</b><q>${q}</q><div class="bar"><i style="width:${pc}%;background:${colors[c]}"></i></div></div><span class="n">${pc}% lo menciona</span></li>`).join("")}</ul>
+    </div>
+    <div class="panel reco">
+      <span class="tag"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>Recomendación para esta semana</span>
+      <h4>${t.reco.title}</h4>
+      <ol>${t.reco.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+      <p class="why"><b>Por qué funciona.</b> ${t.reco.why}</p>
+      <div class="actions">
+        <button class="btn" type="button" data-go="coach" data-prompt="0">Preparar la conversación con el coach</button>
+        <button class="btn ghost" type="button" data-go="sprint">Ver dinámica para el equipo</button>
+      </div>
+    </div>`;
+  document.querySelectorAll("#detail [data-go]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.go==="sprint"){spTeam=sel;renderSprintTeams();renderDyn(true)}
+    go(b.dataset.go);
+    if(b.dataset.prompt && sel==="plat") ask(document.querySelectorAll("#prompts button")[0].textContent);
+  });
+}
+
+/* ---------- Navegación ---------- */
+function go(v){
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="view-"+v));
+  document.querySelectorAll(".nav button").forEach(b=>{if(b.dataset.view===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  history.replaceState(null,"","#"+v); window.scrollTo({top:0});
+}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>go(b.dataset.view));
+
+/* ---------- Coach ---------- */
+const COACH = [
+  {keys:["fin de semana","fines de semana","sábado","cansad","agotad","apagad","producción","guardia"],
+   lens:["Certeza","Justicia","Relación"],
+   read:"Después de varias semanas de esfuerzo sostenido, el cerebro del equipo está en modo de amenaza: el estrés prolongado reduce la capacidad de la corteza prefrontal para planificar, ser creativo y tolerar frustración. Lo que ves como apatía probablemente es agotamiento de recursos, no falta de compromiso. Además, si no saben cuándo termina el esfuerzo extra, la incertidumbre se vuelve el mayor desgaste.",
+   say:["Reconoce el esfuerzo con hechos concretos, no con un “gracias a todos” genérico.","Da certeza: cuándo termina el ritmo actual y qué va a cambiar.","Pregunta antes de proponer. Que el equipo diga qué le ayudaría a recuperarse.","Evita pedir “un último empujón” en esta conversación."],
+   script:["“Quiero hablar de las últimas tres semanas. Sé que trabajaron sábados para sacar la migración, y quiero decirles que lo vi: sin ustedes no salía.”","“También sé que ese ritmo no es sostenible y no quiero que se vuelva normal. A partir del lunes no hay más guardias de fin de semana hasta enero.”","“Antes de que yo proponga nada: ¿qué les ayudaría a recuperarse esta semana? Puede ser algo pequeño.”","“Me comprometo a revisar con ustedes el viernes si lo que acordamos se cumplió.”"]},
+  {keys:["irse","renunci","se va","oferta","pensando en irse","quedarse"],
+   lens:["Estatus","Autonomía","Certeza"],
+   read:"Cuando alguien valioso habla de irse, casi siempre hay una necesidad que dejó de cubrirse: sentir que crece (estatus), decidir sobre su trabajo (autonomía) o ver claro su futuro (certeza). Que te lo haya dicho es una señal de confianza: todavía está abierto a quedarse si la conversación es honesta.",
+   say:["Agradece que te lo haya contado antes de decidir.","Escucha primero sin contraofertar: la prisa por retener se siente como presión.","Explora qué cambió y qué necesitaría para quedarse con ganas, no por obligación.","No prometas lo que no depende de ti; ofrece volver con respuestas concretas en una fecha."],
+   script:["“Gracias por decírmelo a mí primero. Eso me importa mucho y quiero entenderte bien antes de decir nada.”","“¿Qué fue cambiando para que empezaras a pensar en irte?”","“Si pudieras rediseñar tu rol aquí, ¿qué sería distinto dentro de seis meses?”","“Déjame trabajar en lo que me contaste. El jueves te traigo algo concreto, y decidas lo que decidas, te voy a apoyar.”"]},
+  {keys:["feedback","defensiv","crític","corregir","desempeño","rendimiento"],
+   lens:["Estatus","Justicia"],
+   read:"Una persona que se pone a la defensiva no está rechazando el feedback: su cerebro lo está procesando como un ataque a su estatus. En ese estado se activa la amígdala y baja la capacidad de escuchar. La clave no es suavizar el mensaje, sino reducir la amenaza para que pueda recibirlo.",
+   say:["Pide permiso y elige el momento: nunca frente al equipo ni justo después de un error.","Describe la situación y el impacto con hechos, sin juicios sobre la persona.","Separa a la persona del comportamiento y deja claro que confías en su capacidad.","Termina con una pregunta que le dé control sobre el siguiente paso."],
+   script:["“¿Tienes 15 minutos hoy? Quiero comentarte algo sobre el último release y prefiero hacerlo en privado.”","“En la revisión del martes, cuando se cuestionó tu solución, respondiste cortando a Andrea. El efecto fue que el resto dejó de opinar.”","“Te lo digo porque tu criterio técnico es de los mejores del equipo y quiero que la gente lo escuche.”","“¿Cómo lo ves tú? ¿Qué te ayudaría la próxima vez que te cuestionen algo en una revisión?”"]},
+  {keys:["nuev","remot","integr","colombia","perú","aislad","onboarding"],
+   lens:["Relación","Certeza"],
+   read:"Para el cerebro, no pertenecer a un grupo se procesa en regiones parecidas a las del dolor físico. Una persona remota y nueva tiene menos ocasiones naturales de vínculo: no hay pasillo ni almuerzo. La integración no ocurre sola; hay que diseñar momentos pequeños y repetidos de conexión.",
+   say:["Nombra lo que ves sin hacerlo un problema de la persona.","Asígnale un compañero de referencia, no solo un manual de onboarding.","Crea un ritual corto y frecuente que incluya a los remotos por diseño.","Dale una primera victoria visible frente al equipo."],
+   script:["“Quiero saber cómo te estás sintiendo estas primeras semanas, más allá del trabajo técnico.”","“Sé que entrar en remoto es más difícil: te pierdes las conversaciones informales. ¿Qué has notado tú?”","“Le pedí a Mateo que sea tu compañero de referencia este mes. Va a buscarte dos veces por semana, sin agenda.”","“Y en la demo del viernes me gustaría que muestres lo que hiciste en la integración de pagos. ¿Te animas?”"]}
+];
+const GENERIC = {lens:["Certeza","Relación"],
+  read:"Con lo que me cuentas, lo más probable es que el equipo esté gastando energía en manejar incertidumbre o tensiones que nadie ha nombrado. Cuando el cerebro percibe amenaza, se vuelve más cauteloso y menos colaborativo. Tu primer movimiento es hacer visible lo que pasa, con calma y sin culpables.",
+  say:["Describe lo que observas con hechos concretos.","Pregunta cómo lo viven antes de proponer soluciones.","Acuerda un solo cambio pequeño y una fecha para revisarlo."],
+  script:["“Quiero tomar unos minutos para hablar de cómo estamos trabajando, no de qué estamos entregando.”","“Lo que yo noto es esto. ¿Cómo lo ven ustedes?”","“¿Qué sería una cosa pequeña que podríamos cambiar desde esta semana?”","“Lo revisamos juntos el viernes.”"]};
+
+const log=document.getElementById("log"), q=document.getElementById("q"), send=document.getElementById("send");
+let history_=[], live=null;
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function addUser(text){document.getElementById("empty")?.remove();const d=document.createElement("div");d.className="msg user";d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight}
+function addTyping(){const d=document.createElement("div");d.className="msg ai";d.innerHTML=`<div class="who">Coach</div><span class="typing" aria-label="Escribiendo"><i></i><i></i><i></i></span>`;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function renderAnswer(el,a){
+  el.innerHTML=`<div class="who"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>Coach</div>
+   <section><h4>Lo que probablemente está pasando</h4><p>${esc(a.read)}</p><div class="lens">${a.lens.map(l=>`<span>${esc(l)}</span>`).join("")}</div></section>
+   <section><h4>Qué decir</h4><ul>${a.say.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></section>
+   <section><h4>Un guion para la conversación</h4><div class="script">${a.script.map(s=>`<p>${esc(s)}</p>`).join("")}</div></section>`;
+  log.scrollTop=log.scrollHeight;
+}
+function pick(text){const t=text.toLowerCase();let best=null,score=0;for(const c of COACH){const s=c.keys.filter(k=>t.includes(k)).length;if(s>score){score=s;best=c}}return best||GENERIC}
+async function ask(text){
+  text=text.trim(); if(!text) return;
+  addUser(text); q.value=""; send.disabled=true;
+  const el=addTyping();
+  let ans=null;
+  if(live!==false){
+    try{
+      const r=await fetch("/api/coach",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,history:history_})});
+      if(r.ok){const j=await r.json(); if(j.read&&j.say&&j.script){ans=j;live=true;setMode()}}
+      else live=false;
+    }catch(e){live=false}
+  }
+  if(!ans){await new Promise(r=>setTimeout(r,1400)); ans=pick(text); setMode()}
+  history_.push({role:"user",content:text},{role:"assistant",content:JSON.stringify(ans)});
+  renderAnswer(el,ans); send.disabled=false; q.focus();
+}
+function setMode(){document.getElementById("mode").textContent = live ? "IA en vivo: respuestas generadas para tu situación." : "Modo demostración: respuestas de ejemplo preparadas."}
+document.getElementById("composer").onsubmit=e=>{e.preventDefault();ask(q.value)};
+q.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask(q.value)}});
+document.querySelectorAll("#prompts button").forEach(b=>b.onclick=()=>ask(b.textContent));
+
+/* ---------- Sprint de conexión ---------- */
+const DYN = {
+  plat:[
+    {title:"Mapa de la tormenta",lead:"Para un equipo cansado: poner en palabras lo que pesó, reconocerse entre todos y elegir juntos un cambio para el próximo sprint.",
+     chips:["Baja energía","Carga alta","Recuperación y reconocimiento"],
+     steps:[["Aterrizar","Cada persona elige un emoji o una palabra para cómo llega hoy. Nadie explica ni comenta.",3],["Lo que pesó","En un tablero compartido, cada quien escribe en silencio lo que más le costó del sprint. Luego se agrupan sin debatir.",6],["Lo que nos sostuvo","Cada persona agradece a alguien del equipo por algo concreto que hizo. Los remotos hablan primero.",6],["Un cambio","El equipo vota un solo cambio para el próximo sprint y el líder se compromete en voz alta a cuidarlo.",5]],
+     why:"Nombrar una emoción reduce la activación de la amígdala, algo que la neurociencia llama etiquetado afectivo. El agradecimiento específico activa los circuitos de recompensa y reconstruye el vínculo que el estrés desgasta. Y terminar con una sola decisión compartida devuelve sensación de control."},
+    {title:"Tres cosas que no hicimos solos",lead:"Una versión más ligera para equipos que necesitan recuperar orgullo después de una entrega difícil.",
+     chips:["Baja energía","Orgullo de equipo"],
+     steps:[["Línea de tiempo","El facilitador muestra los momentos clave del sprint en una línea simple.",4],["Rescates","Por parejas, cada uno cuenta un momento en que alguien del equipo lo sacó de un problema.",8],["Ronda de cierre","Cada pareja comparte un rescate con todo el equipo.",6],["Cierre","Una frase por persona: qué se lleva de este sprint.",2]],
+     why:"Recordar la ayuda recibida fortalece la confianza y la identidad de grupo, dos protectores comprobados frente al desgaste."}],
+  movil:[
+    {title:"La retro que cambió algo",lead:"Para un equipo que está mejorando: celebrar el efecto de su propia voz y decidir qué hábito mantener.",
+     chips:["Energía en alza","Conexión en alza","Autonomía"],
+     steps:[["Antes y después","El líder muestra en dos minutos qué cambió desde la última retro gracias a las propuestas del equipo.",3],["Lo que funcionó","Cada persona nombra una práctica nueva que quiere mantener.",7],["Un experimento","El equipo diseña un experimento pequeño para el próximo sprint, con dueño y fecha.",7],["Cierre","Un aplauso o un sticker para quien propuso la idea que más ayudó.",3]],
+     why:"Ver que la propia opinión produce cambios es una de las recompensas más potentes para el cerebro social: refuerza la autonomía y el estatus, y hace más probable que el equipo siga proponiendo."}],
+  cash:[
+    {title:"Kudos cruzados",lead:"Para un equipo estable: mantener la energía y extender la conexión hacia otros equipos.",
+     chips:["Equipo estable","Reconocimiento"],
+     steps:[["Ronda rápida","Cada persona dice una palabra para el sprint.",3],["Kudos internos","Reconocimientos concretos entre compañeros, con el impacto que tuvo cada acción.",7],["Kudos cruzados","El equipo escribe un agradecimiento para otro equipo que lo ayudó, y se envía ese mismo día.",6],["Cierre","Qué queremos repetir en el próximo sprint.",4]],
+     why:"El reconocimiento específico y público libera dopamina y refuerza las conductas reconocidas. Llevarlo a otros equipos construye pertenencia más allá del propio grupo."}]
+};
+let spTeam="plat", spIdx=0, spTime=20, spMode="hibrido";
+function renderSprintTeams(){
+  document.getElementById("sp-team").innerHTML = TEAMS.map(t=>{const tr=trend(t,"energia");const st=t.alert?"Desgaste":tr.cls==="up"?"Mejorando":"Estable";
+    return `<button aria-pressed="${t.id===spTeam}" data-v="${t.id}">${t.name}<small>${st}</small></button>`}).join("");
+  document.querySelectorAll("#sp-team button").forEach(b=>b.onclick=()=>{spTeam=b.dataset.v;spIdx=0;renderSprintTeams();renderDyn()});
+}
+function bindChoice(id,set){document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute("aria-pressed",x===b));set(b.dataset.v);renderDyn()})}
+bindChoice("sp-time",v=>spTime=+v); bindChoice("sp-mode",v=>spMode=v);
+document.getElementById("sp-go").onclick=()=>{spIdx++;renderDyn()};
+function renderDyn(){
+  const list=DYN[spTeam]; const d=list[spIdx%list.length];
+  const f=spTime/20;
+  const tool = spMode==="hibrido" ? "Tablero compartido en Miro o Teams; cámaras encendidas si es posible." : "Post-its y una pared; quienes estén remotos se unen por pantalla.";
+  document.getElementById("sp-go").textContent = list.length>1 ? "Proponer otra dinámica" : "Proponer otra dinámica";
+  document.getElementById("sp-go").disabled = list.length<2;
+  document.getElementById("dyn").innerHTML=`
+    <span class="tag" style="display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--violet);font-weight:700"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>Propuesta para ${TEAMS.find(t=>t.id===spTeam).name}</span>
+    <h2>${d.title}</h2>
+    <p class="lead">${d.lead}</p>
+    <div class="chips">${d.chips.map(c=>`<span>${c}</span>`).join("")}<span>${spTime} minutos</span><span>${spMode==="hibrido"?"Híbrido":"Presencial"}</span></div>
+    <ol class="steps">${d.steps.map(([t,p,m])=>`<li><div><b>${t}</b><p>${p}</p></div><span class="t">${Math.round(m*f)} min</span></li>`).join("")}</ol>
+    <p class="why" style="border-top:0;padding-top:0"><b>Por qué funciona.</b> ${d.why}</p>
+    <p class="why" style="margin-top:12px"><b>Materiales.</b> ${tool}</p>`;
+}
+
+/* ---------- Check-in ---------- */
+const ci={};
+document.querySelectorAll("#ci-q .scale").forEach(s=>{
+  const dots=s.querySelector(".dots"); const lab=s.querySelector("label").textContent;
+  dots.setAttribute("role","group"); dots.setAttribute("aria-label",lab);
+  for(let i=1;i<=5;i++){const b=document.createElement("button");b.type="button";b.textContent=i;b.setAttribute("aria-pressed","false");
+    b.onclick=()=>{dots.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));ci[s.dataset.k]=i;document.getElementById("ci-send").disabled=Object.keys(ci).length<3};dots.appendChild(b)}
+});
+document.getElementById("ci-send").onclick=()=>{
+  const body=document.getElementById("ci-body");
+  document.getElementById("ci-q").remove();
+  const me=document.createElement("div");me.className="bub me";me.textContent=`Energía ${ci.energia}, carga ${ci.carga}, conexión ${ci.conexion}`;body.appendChild(me);
+  let tip;
+  if(ci.energia<=2) tip="Gracias. Parece una semana pesada. Para este fin de semana: 20 minutos de caminata sin pantalla ayudan al cerebro a bajar el cortisol acumulado. Tu respuesta suma a la señal de tu equipo, de forma anónima.";
+  else if(ci.conexion<=2) tip="Gracias. Sentirse lejos del equipo es más común de lo que parece, sobre todo en remoto. Una idea: escríbele hoy a un compañero solo para preguntarle cómo le fue, sin tema de trabajo.";
+  else if(ci.carga>=4) tip="Gracias. La carga se siente alta. Antes de cerrar, anota las tres tareas de la próxima semana que de verdad importan: escribirlas libera memoria de trabajo y ayuda a desconectar.";
+  else tip="Gracias. Buena semana. Una idea para mantenerla: agradece a alguien del equipo por algo concreto. El reconocimiento también le hace bien a quien lo da.";
+  setTimeout(()=>{const b=document.createElement("div");b.className="bub";b.textContent=tip;body.appendChild(b);toast("Respuesta enviada de forma anónima")},700);
+};
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
+
+/* ---------- Inicio ---------- */
+renderTraces(true); renderDetail(); renderSprintTeams(); renderDyn();
+const h=location.hash.slice(1); if(["pulso","coach","sprint","checkin","privacidad"].includes(h)) go(h);
+</script>
+</body>
+</html>
