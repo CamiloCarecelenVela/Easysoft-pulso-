@@ -1,6 +1,6 @@
 # Pulso para EasySoft
 
-Prototipo de BADASS AI Lab para EasySoft: una plataforma con IA, basada en neurociencia y neuropsicología, que ayuda a cuidar la energía, el liderazgo y el sentido de pertenencia de equipos tecnológicos. Se presentará en la reunión con EasySoft de enero de 2027.
+Prototipo de Badass AI Lab para EasySoft: una plataforma con IA, basada en neurociencia y neuropsicología, que ayuda a cuidar la energía, el liderazgo y el sentido de pertenencia de equipos tecnológicos. Se presentará en la reunión con EasySoft de enero de 2027.
 
 Todos los datos del prototipo son ficticios: tres equipos inventados y cuatro semanas de respuestas simuladas.
 
